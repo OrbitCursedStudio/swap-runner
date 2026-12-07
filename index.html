@@ -2,22 +2,72 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#07070d">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="Swap Runner by Orbit Cursed Studio: swap the motion of two moving things and outrun the arena.">
+  <meta name="theme-color" content="#07060f">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Swap Runner</title>
+  <title>Swap Runner · Orbit Cursed Studio</title>
   <style>
+    :root { --bg: #07060f; --line: #2a2448; --text: #efe9ff; --dim: #8d87b0; --acc: #4df3ff; }
+    * { box-sizing: border-box; }
     /* position:fixed + overscroll-behavior stop phones from scrolling or bouncing the page while playing */
-    html, body { margin: 0; height: 100%; background: #07070d; overflow: hidden; overscroll-behavior: none; }
-    body { position: fixed; inset: 0; }
-    body { display: flex; align-items: center; justify-content: center; }
-    canvas { display: block; cursor: crosshair; image-rendering: auto; touch-action: none;
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+                 font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overscroll-behavior: none; }
+    /* starfield + purple glow behind the game (same look as the studio hub) */
+    body { position: fixed; inset: 0; display: flex; flex-direction: column;
+           background: radial-gradient(900px 500px at 50% 0%, #1c1238 0%, transparent 70%),
+                       radial-gradient(1px 1px at 12% 22%, #fff8 50%, transparent 51%),
+                       radial-gradient(1px 1px at 78% 14%, #fff6 50%, transparent 51%),
+                       radial-gradient(1px 1px at 33% 78%, #fff5 50%, transparent 51%),
+                       radial-gradient(1px 1px at 88% 66%, #fff7 50%, transparent 51%),
+                       radial-gradient(1px 1px at 54% 40%, #fff4 50%, transparent 51%),
+                       var(--bg); }
+
+    /* slim top bar */
+    #bar { flex: 0 0 auto; height: 44px; display: flex; align-items: center; justify-content: space-between;
+           padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+           margin-top: env(safe-area-inset-top); }
+    #bar a { color: var(--dim); text-decoration: none; font-weight: 700; font-size: 13px; letter-spacing: .5px; }
+    #bar a:hover { color: var(--text); }
+    #bar .title { font-weight: 900; letter-spacing: 4px; color: var(--acc); font-size: 13px; }
+    #fs { background: none; border: 1px solid var(--line); color: var(--dim); border-radius: 8px; padding: 6px 10px;
+          font: 700 12px system-ui, sans-serif; cursor: pointer; }
+    #fs:hover { color: var(--text); border-color: var(--acc); }
+
+    /* the game area: the game sizes its canvas to fit here */
+    #stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center;
+             padding: 0 max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+    canvas { display: block; cursor: crosshair; touch-action: none; border-radius: 10px;
+             box-shadow: 0 0 0 1px var(--line), 0 20px 60px #000c, 0 0 80px #4df3ff1f;
              -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    #stage:fullscreen { padding: 0; background: #000; }
+    #stage:fullscreen canvas { border-radius: 0; box-shadow: none; }
+    /* narrow screens: drop the centre title; phones: thinner edges so the game stays big */
+    @media (max-width: 520px) { #bar .title { display: none; } #stage { padding-left: 6px; padding-right: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom)); } }
+    @media (max-height: 500px) { #bar { height: 30px; } #fs { padding: 3px 8px; } #stage { padding-bottom: max(6px, env(safe-area-inset-bottom)); } }
   </style>
 </head>
 <body>
-  <canvas id="game"></canvas>
-<script src="game.js?v=a55fc11d4b"></script>
+  <div id="bar">
+    <a href="../" title="Back to all games">← Orbit Cursed Studio</a>
+    <span class="title">SWAP RUNNER</span>
+    <button id="fs" type="button" title="Fullscreen">⛶ Fullscreen</button>
+  </div>
+  <div id="stage"><canvas id="game"></canvas></div>
+  <script>
+    // Fullscreen button: the game area only (desktop + Android; iPhone Safari has no page fullscreen, so it hides).
+    (function () {
+      var b = document.getElementById("fs"), st = document.getElementById("stage");
+      var req = st.requestFullscreen || st.webkitRequestFullscreen;
+      if (!req) { b.style.display = "none"; return; }
+      b.onclick = function () {
+        if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else { var p = req.call(st); if (p && p.catch) p.catch(function () {}); }
+        b.blur();
+      };
+    })();
+  </script>
+<script src="game.js?v=2ea5a03745"></script>
 </body>
 </html>
